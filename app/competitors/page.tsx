@@ -2,13 +2,17 @@ import { readDb } from "@/lib/store";
 import { competitorStats, loadCompetitors, mySummary } from "@/lib/analysis";
 import { Onboard } from "@/components/Onboard";
 import { CompetitorForm, PasteDomains } from "@/components/Actions";
+import fs from "fs";
 import { dataMode } from "@/lib/providers";
+import { GRAPH_FILE, hasGraph, readGraph } from "@/lib/free/graphstore";
 import { Reveal } from "@/components/Reveal";
 
 export default async function Competitors() {
   const db = await readDb();
   if (!db.site) return <Onboard />;
   const mode = dataMode();
+  const g = mode === "free" ? readGraph() : null;
+  const ageDays = g && hasGraph() ? Math.floor((Date.now() - fs.statSync(GRAPH_FILE).mtimeMs) / 86400000) : null;
   const me = mySummary(db.backlinks);
   const stats = competitorStats(db, await loadCompetitors(db));
   const max = Math.max(me.domains, ...stats.map((s) => s.domains), 1);
@@ -16,6 +20,7 @@ export default async function Competitors() {
   return (
     <>
       <div className="top"><div><h1>Competitors</h1><p>Benchmark your link profile against up to 10 competitors and see how many referring domains you are missing.</p></div></div>
+      {ageDays !== null && <div className="pill-tag" style={{ marginBottom: 14, background: ageDays > 100 ? "#fff4e0" : undefined, color: ageDays > 100 ? "#b36b00" : undefined }}>Open data: Common Crawl {g?.release ?? "local"} · updated {ageDays}d ago{ageDays > 100 ? " · newer graph likely available: run npm run cc:refresh" : ""}</div>}
       <Reveal><div className="card" style={{ marginBottom: 18 }}><h3>Your competitors</h3><div className="sub">Add the sites you compete with in search</div><CompetitorForm list={db.competitors} /></div></Reveal>
       <Reveal delay={80}>
         <div className="card">

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "fetch:majestic": "node scripts/fetch-majestic.mjs",
-    "cc:extract": "node scripts/cc-extract.mjs"
+    "cc:extract": "node scripts/cc-extract.mjs",
+    "cc:refresh": "node scripts/cc-extract.mjs --release latest --skip-if-current"
   },
   "dependencies": {
     "next": "^15.1.0",

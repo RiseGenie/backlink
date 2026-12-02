@@ -63,3 +63,13 @@ npm run dev
 - Mode switches automatically once `data/cc-graph.json` or `data/majestic_million.csv` exists.
 
 Alternatives considered: [OpenSEO](https://github.com/every-app/open-seo) is open source but still needs a paid DataForSEO key; Bing Webmaster API link endpoints are free for verified sites but were not integrated because their response format could not be verified here.
+
+### Keeping open data fresh
+```bash
+npm run cc:refresh
+```
+Finds the newest Common Crawl graph release, and does nothing if `data/cc-graph.json` is already on it and covers your current site + competitors. The Competitors page shows the release and its age, and warns after 100 days. Common Crawl publishes roughly quarterly, so schedule it monthly (cheap when nothing is new), for example with cron:
+```bash
+0 3 1 * * cd /path/to/backlink && npm run cc:refresh >> data/refresh.log 2>&1
+```
+Pasted domain lists for a competitor are replaced when a refresh re-extracts that domain.

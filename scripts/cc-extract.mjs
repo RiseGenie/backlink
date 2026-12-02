@@ -16,8 +16,9 @@ import path from "node:path";
 import zlib from "node:zlib";
 import readline from "node:readline";
 import { Readable } from "node:stream";
+import { latestRelease } from "./cc-release.mjs";
 
-const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, all) => (x.startsWith("--") ? [...a, [x.slice(2), all[i + 1]]] : a), []));
+const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, all) => (x.startsWith("--") ? [...a, [x.slice(2), all[i + 1]?.startsWith("--") ? true : all[i + 1]]] : a), []));
 const BASE = "https://data.commoncrawl.org/";
 const OUT = path.join(process.cwd(), "data", "cc-graph.json");
 const MAX_IDS = Number(args.max ?? 500000); // per target; protects memory for giant domains
@@ -27,6 +28,17 @@ if (!domains.length) {
   try { const db = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "db.json"), "utf8")); domains = [db.site, ...db.competitors].filter(Boolean); } catch { /* none */ }
 }
 if (!domains.length) { console.error("No domains. Pass --domains a.com,b.com (or set your site/competitors in the app first)."); process.exit(1); }
+if (args.release === "latest") {
+  args.release = await latestRelease();
+  console.log(`Latest release: ${args.release}`);
+  if (process.argv.includes("--skip-if-current")) {
+    try {
+      const g = JSON.parse(fs.readFileSync(OUT, "utf8"));
+      const have = new Set(Object.keys(g.targets));
+      if (g.release === args.release && domains.every((d) => have.has(d))) { console.log("Already up to date; nothing to do."); process.exit(0); }
+    } catch { /* no graph yet: continue */ }
+  }
+}
 if (!args.release && !(args.vertices && args.edges)) { console.error("Pass --release <name> (see https://commoncrawl.org/web-graphs) or local --vertices/--edges paths."); process.exit(1); }
 
 const rev = (r) => r.split(".").reverse().join(".");
