@@ -2,7 +2,9 @@ import { promises as fs } from "fs";
 import path from "path";
 import type { Db } from "./types";
 
-const FILE = path.join(process.cwd(), "data", "db.json");
+// Serverless hosts (Vercel) have a read-only project dir; only /tmp is writable (and ephemeral).
+export const DATA_DIR = process.env.VERCEL ? "/tmp/backlink-data" : path.join(process.cwd(), "data");
+const FILE = path.join(DATA_DIR, "db.json");
 
 const empty = (): Db => ({ site: null, competitors: [], backlinks: [], history: [], lastSync: null, cache: {} });
 

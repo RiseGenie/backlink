@@ -7,7 +7,7 @@
 import fs from "fs";
 import path from "path";
 
-export const GRAPH_FILE = path.join(process.cwd(), "data", "cc-graph.json");
+export const GRAPH_FILE = path.join(process.env.VERCEL ? "/tmp/backlink-data" : path.join(process.cwd(), "data"), "cc-graph.json");
 export interface Graph { release?: string; targets: Record<string, string[]> }
 
 export const hasGraph = () => fs.existsSync(GRAPH_FILE);
