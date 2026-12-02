@@ -99,3 +99,44 @@ export function CompetitorForm({ list }: { list: string[] }) {
     </div>
   );
 }
+
+export function ImportCsv() {
+  const router = useRouter(); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState(""); const [bad, setBad] = useState(false);
+  async function onFile(f: File | undefined) {
+    if (!f) return; setBusy(true); setMsg("");
+    try {
+      const r = await fetch("/api/import", { method: "POST", body: await f.text() });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Import failed");
+      setBad(false); setMsg(`Imported ${j.imported} backlinks${j.skipped ? ` (${j.skipped} rows skipped)` : ""}.`); router.refresh();
+    } catch (x) { setBad(true); setMsg((x as Error).message); }
+    setBusy(false);
+  }
+  return (
+    <div>
+      <label className="btn ghost" style={{ cursor: busy ? "wait" : "pointer" }}>
+        {busy ? "Importing…" : "⬆ Import CSV"}
+        <input type="file" accept=".csv,.tsv,.txt,text/csv" hidden disabled={busy} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
+      </label>
+      {msg && <div className="err l" style={{ color: bad ? "var(--red)" : "var(--green)" }}>{msg}</div>}
+    </div>
+  );
+}
+
+export function PasteDomains({ domain }: { domain: string }) {
+  const router = useRouter(); const [open, setOpen] = useState(false); const [v, setV] = useState(""); const [msg, setMsg] = useState("");
+  async function save() {
+    try { const j = await call("/api/graph", "POST", { domain, domains: v }); setMsg(`Saved ${j.count} domains`); setV(""); router.refresh(); setOpen(false); } catch (x) { setMsg((x as Error).message); }
+  }
+  return (
+    <span>
+      <button className="btn ghost sm" onClick={() => setOpen(!open)}>Paste domains</button>
+      {open && (
+        <div style={{ marginTop: 8 }}>
+          <textarea className="input" style={{ borderRadius: 16, width: "100%", minHeight: 90 }} placeholder={`Referring domains of ${domain}, one per line`} value={v} onChange={(e) => setV(e.target.value)} />
+          <button className="btn sm" style={{ marginTop: 8 }} onClick={save} disabled={!v.trim()}>Save</button>
+        </div>
+      )}
+      {msg && <div style={{ fontSize: 12, color: "var(--muted)" }}>{msg}</div>}
+    </span>
+  );
+}

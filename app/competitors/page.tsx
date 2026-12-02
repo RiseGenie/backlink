@@ -1,12 +1,14 @@
 import { readDb } from "@/lib/store";
 import { competitorStats, loadCompetitors, mySummary } from "@/lib/analysis";
 import { Onboard } from "@/components/Onboard";
-import { CompetitorForm } from "@/components/Actions";
+import { CompetitorForm, PasteDomains } from "@/components/Actions";
+import { dataMode } from "@/lib/providers";
 import { Reveal } from "@/components/Reveal";
 
 export default async function Competitors() {
   const db = await readDb();
   if (!db.site) return <Onboard />;
+  const mode = dataMode();
   const me = mySummary(db.backlinks);
   const stats = competitorStats(db, await loadCompetitors(db));
   const max = Math.max(me.domains, ...stats.map((s) => s.domains), 1);
@@ -23,7 +25,7 @@ export default async function Competitors() {
               <thead><tr><th>Domain</th><th>Referring domains</th><th>Backlinks</th><th>Avg DR</th><th>Link gap</th></tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.domain}>
-                  <td><span className="dom">{r.domain}</span>{r.me && <span className="badge b-new" style={{ marginLeft: 8 }}>you</span>}</td>
+                  <td><span className="dom">{r.domain}</span>{r.me && <span className="badge b-new" style={{ marginLeft: 8 }}>you</span>}{!r.me && r.error && mode === "free" && <div style={{ marginTop: 6 }}><PasteDomains domain={r.domain} /></div>}</td>
                   <td><div style={{ display: "flex", alignItems: "center", gap: 10 }}><b style={{ minWidth: 28 }}>{r.domains}</b><div className="bar" style={{ flex: 1 }}><i style={{ "--w": `${(r.domains / max) * 100}%` } as React.CSSProperties} /></div></div></td>
                   <td>{r.backlinks}</td><td><span className="dr">{r.avgDr}</span></td>
                   <td>{r.me ? "–" : r.error ? <span className="err l" title={r.error}>⚠ {r.error.slice(0, 60)}</span> : <span className="badge b-lost">{r.gap} missing</span>}</td>

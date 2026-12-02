@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   let links;
   try { links = await getBacklinks(d, true); } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Provider error" }, { status: 502 }); }
   const db = await readDb(); // read AFTER the provider call, which writes its cache entry to the same file
-  const keep = db.backlinks.filter((l) => l.origin === "manual" && db.site === d); // keep hand-added links when re-scanning the same site
+  const keep = db.site === d ? db.backlinks.filter((l) => l.origin === "manual" || l.origin === "import") : []; // keep hand-added / imported links when re-scanning the same site
   db.site = d;
   db.backlinks = [...keep, ...links];
   db.history = dataMode() === "demo" ? seedHistory(db) : db.site === d ? db.history : [];

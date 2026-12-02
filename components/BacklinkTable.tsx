@@ -25,7 +25,7 @@ export function BacklinkTable({ links }: { links: Backlink[] }) {
           <tbody>
             {rows.map((l) => (
               <tr key={l.id}>
-                <td><span className="dom">{l.sourceDomain}</span>{l.origin !== "demo" && <span className="badge b-new" style={{ marginLeft: 8 }}>{l.origin === "api" ? "live data" : "tracked"}</span>}<span className="url">{l.sourceUrl}</span></td>
+                <td><span className="dom">{l.sourceDomain}</span>{l.origin !== "demo" && <span className="badge b-new" style={{ marginLeft: 8 }}>{l.origin === "api" ? "live data" : l.origin === "import" ? "imported" : "tracked"}</span>}<span className="url">{l.sourceUrl}</span></td>
                 <td>{l.dr > 0 ? <span className="dr">{l.dr}</span> : "–"}</td>
                 <td>{l.anchor || "–"}<span className="url">→ {l.targetUrl.replace("https://", "")}</span></td>
                 <td><span className={`badge ${l.rel === "dofollow" ? "b-do" : "b-no"}`}>{l.rel}</span></td>

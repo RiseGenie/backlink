@@ -16,7 +16,7 @@ export default async function Opportunities() {
         <div><h1>Link opportunities</h1><p>Sites that link to your competitors but not to you, ranked by authority and how many competitors they link to.</p></div>
         {opps.length > 0 && <a className="btn" href="/api/opportunities">⬇ Export CSV</a>}
       </div>
-      {loaded.filter((l) => l.error).map((l) => <div key={l.domain} className="err l" style={{ marginBottom: 10 }}>{l.domain}: {l.error}</div>)}
+      {loaded.list.filter((l) => l.error).map((l) => <div key={l.domain} className="err l" style={{ marginBottom: 10 }}>{l.domain}: {l.error}</div>)}
       {!opps.length ? (
         <div className="card empty">No opportunities yet. <Link href="/competitors">Add competitors →</Link></div>
       ) : (

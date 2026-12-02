@@ -12,7 +12,7 @@ export interface Backlink {
   firstSeen: string;
   lastChecked: string;
   status: LinkStatus;
-  origin: "demo" | "manual" | "api"; // demo = sample data; manual = user-added; api = from DataForSEO. manual/api are real URLs and can be verified live
+  origin: "demo" | "manual" | "api" | "import"; // demo = sample data; manual = user-added; api = from DataForSEO. manual/api are real URLs and can be verified live
 }
 
 export interface HistoryPoint {
