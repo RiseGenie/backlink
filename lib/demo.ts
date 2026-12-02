@@ -1,7 +1,5 @@
 /**
- * Backlink data provider.
- *
- * DEMO provider: deterministic sample data seeded from the domain name so the
+ * DEMO provider (fallback when DataForSEO credentials are not set): deterministic sample data seeded from the domain name so the
  * whole product (dashboard, gap analysis, opportunities) can be explored without
  * paid API keys. Swap `getProfile` for a real index (DataForSEO, Ahrefs, Moz,
  * Majestic...) to get production data. Everything downstream only needs the
@@ -61,7 +59,7 @@ function rng(seed: number) {
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
 
 /** Sample backlink profile for `domain`. Competitors share ~35% of the pool with each other. */
-export function getProfile(domain: string, isCompetitor = false): Backlink[] {
+export function demoProfile(domain: string, isCompetitor = false): Backlink[] {
   const r = rng(hash(domain));
   const shared = rng(hash("shared-core"));
   const core = POOL.filter(() => shared() < 0.45);

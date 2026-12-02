@@ -12,7 +12,7 @@ export interface Backlink {
   firstSeen: string;
   lastChecked: string;
   status: LinkStatus;
-  origin: "demo" | "manual"; // demo = generated sample data, manual = user-added, verifiable
+  origin: "demo" | "manual" | "api"; // demo = sample data; manual = user-added; api = from DataForSEO. manual/api are real URLs and can be verified live
 }
 
 export interface HistoryPoint {
@@ -27,7 +27,10 @@ export interface Db {
   backlinks: Backlink[];
   history: HistoryPoint[];
   lastSync: string | null;
+  cache: Record<string, { at: string; data: unknown }>;
 }
+
+export interface RefDomain { domain: string; dr: number; category: string; backlinks: number }
 
 export interface Opportunity {
   domain: string;

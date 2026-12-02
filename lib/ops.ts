@@ -26,8 +26,10 @@ export async function syncAll(): Promise<{ checked: number; lost: number; recove
   const db = await readDb();
   const now = new Date().toISOString();
   let checked = 0, lost = 0, recovered = 0;
-  const targets = db.backlinks.filter((l) => l.origin === "manual");
-  const results = await Promise.all(targets.map(async (l) => ({ l, r: await verifyBacklink(l.sourceUrl, new URL(l.targetUrl).hostname.replace(/^www\./, "")) })));
+  const targets = db.backlinks.filter((l) => l.origin !== "demo");
+  const results: { l: (typeof targets)[number]; r: Awaited<ReturnType<typeof verifyBacklink>> }[] = [];
+  for (let i = 0; i < targets.length; i += 10) // 10 at a time to stay polite
+    results.push(...(await Promise.all(targets.slice(i, i + 10).map(async (l) => ({ l, r: await verifyBacklink(l.sourceUrl, new URL(l.targetUrl).hostname.replace(/^www\./, "")) })))));
   for (const { l, r } of results) {
     checked++;
     if (r.found) { if (l.status === "lost") recovered++; l.status = l.status === "lost" ? "active" : l.status; if (r.rel) l.rel = r.rel; if (r.anchor) l.anchor = r.anchor; }

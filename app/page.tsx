@@ -1,5 +1,5 @@
 import { readDb } from "@/lib/store";
-import { mySummary, opportunities } from "@/lib/analysis";
+import { mySummary, opportunities, loadCompetitors } from "@/lib/analysis";
 import { Onboard } from "@/components/Onboard";
 import { Reveal, CountUp } from "@/components/Reveal";
 import { AreaChart } from "@/components/AreaChart";
@@ -11,7 +11,7 @@ export default async function Dashboard() {
   const db = await readDb();
   if (!db.site) return <Onboard />;
   const s = mySummary(db.backlinks);
-  const opps = opportunities(db).slice(0, 5);
+  const opps = opportunities(db, await loadCompetitors(db)).slice(0, 5);
   const recent = [...db.backlinks].filter((l) => l.status !== "active").sort((a, b) => +new Date(b.firstSeen) - +new Date(a.firstSeen)).slice(0, 6);
   const domains = [...new Set(db.backlinks.map((l) => l.sourceDomain))];
   const kpis = [
@@ -26,7 +26,7 @@ export default async function Dashboard() {
         <div>
           <span className="pill-tag"><i />Monitoring</span>
           <h1 style={{ marginTop: 10 }}>{db.site}</h1>
-          <p>Backlink health at a glance. Sample data is shown until a live index is connected; links you add manually are verified against the real web.</p>
+          <p>Backlink health at a glance. Sample data is shown until DataForSEO keys are set (see README); tracked links are verified against the real web.</p>
         </div>
         <SyncButton />
       </div>

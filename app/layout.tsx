@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { readDb } from "@/lib/store";
+import { dataMode } from "@/lib/providers";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
 
@@ -16,7 +17,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
-      <body><Shell site={site}>{children}</Shell></body>
+      <body><Shell site={site} mode={dataMode()}>{children}</Shell></body>
     </html>
   );
 }

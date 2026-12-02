@@ -1,5 +1,5 @@
 import { readDb } from "@/lib/store";
-import { opportunities } from "@/lib/analysis";
+import { opportunities, loadCompetitors } from "@/lib/analysis";
 import { Onboard } from "@/components/Onboard";
 import { Reveal } from "@/components/Reveal";
 import Link from "next/link";
@@ -7,7 +7,8 @@ import Link from "next/link";
 export default async function Opportunities() {
   const db = await readDb();
   if (!db.site) return <Onboard />;
-  const opps = opportunities(db);
+  const loaded = await loadCompetitors(db);
+  const opps = opportunities(db, loaded);
   const types = [...new Set(opps.map((o) => o.type))];
   return (
     <>
@@ -15,6 +16,7 @@ export default async function Opportunities() {
         <div><h1>Link opportunities</h1><p>Sites that link to your competitors but not to you, ranked by authority and how many competitors they link to.</p></div>
         {opps.length > 0 && <a className="btn" href="/api/opportunities">⬇ Export CSV</a>}
       </div>
+      {loaded.filter((l) => l.error).map((l) => <div key={l.domain} className="err l" style={{ marginBottom: 10 }}>{l.domain}: {l.error}</div>)}
       {!opps.length ? (
         <div className="card empty">No opportunities yet. <Link href="/competitors">Add competitors →</Link></div>
       ) : (

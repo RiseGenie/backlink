@@ -4,7 +4,7 @@ import type { Db } from "./types";
 
 const FILE = path.join(process.cwd(), "data", "db.json");
 
-const empty = (): Db => ({ site: null, competitors: [], backlinks: [], history: [], lastSync: null });
+const empty = (): Db => ({ site: null, competitors: [], backlinks: [], history: [], lastSync: null, cache: {} });
 
 export async function readDb(): Promise<Db> {
   try {

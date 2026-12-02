@@ -72,13 +72,13 @@ export function AddBacklink() {
   );
 }
 
-export function RowActions({ id, manual }: { id: string; manual: boolean }) {
+export function RowActions({ id, manual, real }: { id: string; manual: boolean; real: boolean }) {
   const router = useRouter(); const [busy, setBusy] = useState(false);
   async function verify() { setBusy(true); try { await call("/api/verify", "POST", { id }); } catch (x) { alert((x as Error).message); } setBusy(false); router.refresh(); }
   async function del() { setBusy(true); await call(`/api/backlinks?id=${encodeURIComponent(id)}`, "DELETE"); setBusy(false); router.refresh(); }
   return (
     <span style={{ display: "inline-flex", gap: 6 }}>
-      <button className="btn ghost sm" onClick={verify} disabled={busy} title={manual ? "Re-check this link" : "Demo data can't be verified"}>Verify</button>
+      <button className="btn ghost sm" onClick={verify} disabled={busy || !real} title={real ? "Re-check this link" : "Demo data can't be verified"}>Verify</button>
       {manual && <button className="btn danger sm" onClick={del} disabled={busy}>✕</button>}
     </span>
   );
